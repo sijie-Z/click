@@ -350,6 +350,30 @@ def test_progress_bar_update_min_steps(runner):
     assert bar.pos == 5
 
 
+def test_progress_bar_update_min_steps_shows_final_position(runner, monkeypatch):
+    """update_min_steps not dividing length shouldn't hide final position."""
+    monkeypatch.setattr(click._termui_impl, "isatty", lambda _: True)
+    with click.progressbar(
+        range(20), length=20, update_min_steps=7, show_pos=True
+    ) as bar:
+        for _ in bar:
+            pass
+    assert bar.pos == 20
+    assert "20/20" in bar.format_pos()
+
+
+def test_progress_bar_update_min_steps_shows_final_percent(runner, monkeypatch):
+    """update_min_steps not dividing length shouldn't hide final 100%."""
+    monkeypatch.setattr(click._termui_impl, "isatty", lambda _: True)
+    with click.progressbar(
+        range(20), length=20, update_min_steps=7, show_percent=True
+    ) as bar:
+        for _ in bar:
+            pass
+    assert bar.finished
+    assert bar.pct == 1.0
+
+
 @pytest.mark.parametrize("key_char", ("h", "H", "é", "À", " ", "字", "àH", "àR"))
 @pytest.mark.parametrize("echo", [True, False])
 @pytest.mark.skipif(not WIN, reason="Tests user-input using the msvcrt module.")
